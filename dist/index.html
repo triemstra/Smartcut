@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smartcut</title>
+  <base href="/">
+  
+<script type="module">
+import init, * as bindings from '/app-824a6ea23e24ffd79b2211989ead2e0ef72d1e0da2329d9ae440941d9e3377d69cff88b47cfd10341992cff0ca2df2f0.js';
+init('/app-824a6ea23e24ffd79b2211989ead2e0ef72d1e0da2329d9ae440941d9e3377d69cff88b47cfd10341992cff0ca2df2f0_bg.wasm');
+window.wasmBindings = bindings;
+
+</script>
+  
+  
+
+  <style>
+    /* 1. Force the page to take full viewport height and prevent outer scrolling */
+    html, body {
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    /* 2. Set the main wrapper as a vertical flex container filling the screen */
+    .app-container {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 12px;
+        box-sizing: border-box;
+        gap: 12px;
+    }
+
+    /* 3. Responsive canvas that preserves 3:2 framing without clipping the log pane or color bar */
+    #myCanvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        max-height: 45vh;
+        min-height: 120px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        border: 2px solid #2563eb;
+        border-radius: 6px;
+        background-color: #ffffff;
+    }
+
+    /* 4. The log container automatically expands to fill all remaining vertical space */
+    .log-container {
+        flex: 1;
+        min-height: 60px;
+        overflow-y: auto;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 12px;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        font-family: monospace;
+        font-size: 13px;
+        color: #333;
+    }
+
+    /* 5. Bottom color bar layout */
+    .color-bar {
+        display: flex;
+        gap: 12px 16px;
+        align-items: center;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+
+    .swatch-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .swatch-circle {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background-color: var(--palette-color);
+        border: 2px solid white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+  </style>
+
+<link rel="preload" href="/app-824a6ea23e24ffd79b2211989ead2e0ef72d1e0da2329d9ae440941d9e3377d69cff88b47cfd10341992cff0ca2df2f0_bg.wasm" as="fetch" type="application/wasm" crossorigin="anonymous" integrity="sha384-gkpuoj4k_9ebIhGYnq0uDvctHg2iMp2a5ECUHZ4zd9ac_4i0fP0QNBmSz_DKLfLw">
+<link rel="modulepreload" href="/app-824a6ea23e24ffd79b2211989ead2e0ef72d1e0da2329d9ae440941d9e3377d69cff88b47cfd10341992cff0ca2df2f0.js" crossorigin="anonymous" integrity="sha384-PCZH0GQk55W0El7wz8JkrceXoJyRtJgflSPZaqXRdszOPpdLDB4NGERgBlIg0zqs"></head>
+
+<body>
+
+<div class="app-container">
+
+    <div class="container">
+        <input type="file" id="csvFileInput" accept=".csv">
+    </div>
+
+    <canvas id="myCanvas" width="300" height="200"></canvas>
+
+    <div id="wasm-log-buffer" class="log-container"></div>
+
+    <div class="color-bar">
+        <div class="swatch-item">
+            <div id="palette-color-1" class="swatch-circle" style="--palette-color: #ff0000;"></div>
+            <span>1</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-2" class="swatch-circle" style="--palette-color: #00aa00;"></div>
+            <span>2</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-3" class="swatch-circle" style="--palette-color: #3b82f6;"></div>
+            <span>3</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-4" class="swatch-circle" style="--palette-color: #00ff00;"></div>
+            <span>4</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-5" class="swatch-circle" style="--palette-color: #f59e0b;"></div>
+            <span>5</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-6" class="swatch-circle" style="--palette-color: #ffff00;"></div>
+            <span>6</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-7" class="swatch-circle" style="--palette-color: #ffc0cb;"></div>
+            <span>7</span>
+        </div>
+     <div class="swatch-item">
+         <div id="palette-color-8" class="swatch-circle" style="--palette-color: #ec4899;"></div>
+         <span>8</span>
+     </div>
+     <div class="swatch-item">
+         <div id="palette-color-9" class="swatch-circle" style="--palette-color: #00ffff;"></div>
+         <span>9</span>
+     </div>
+     <div class="swatch-item">
+         <div id="palette-color-10" class="swatch-circle" style="--palette-color: #ba55d3;"></div>
+         <span>10</span>
+     </div>
+ </div></div><script>"use strict";
+
+(function () {
+
+    const address = '{{__TRUNK_ADDRESS__}}';
+    let protocol = '';
+    protocol =
+        protocol
+            ? protocol
+            : window.location.protocol === 'https:'
+                ? 'wss'
+                : 'ws';
+    const url = protocol + '://' + address + '/_trunk/ws';
+
+    class Overlay {
+        constructor() {
+            // create an overlay
+            this._overlay = document.createElement("div");
+            const style = this._overlay.style;
+            style.height = "100vh";
+            style.width = "100vw";
+            style.position = "fixed";
+            style.top = "0";
+            style.left = "0";
+            style.backgroundColor = "rgba(222, 222, 222, 0.5)";
+            style.fontFamily = "sans-serif";
+            // not sure that's the right approach
+            style.zIndex = "1000000";
+            style.backdropFilter = "blur(1rem)";
+
+            const container = document.createElement("div");
+            // center it
+            container.style.position = "absolute";
+            container.style.top = "30%";
+            container.style.left = "15%";
+            container.style.maxWidth = "85%";
+
+            this._title = document.createElement("div");
+            this._title.innerText = "Build failure";
+            this._title.style.paddingBottom = "2rem";
+            this._title.style.fontSize = "2.5rem";
+
+            this._message = document.createElement("div");
+            this._message.style.whiteSpace = "pre-wrap";
+
+            const icon= document.createElement("div");
+            icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="#dc3545" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>';
+            this._title.prepend(icon);
+
+            container.append(this._title, this._message);
+            this._overlay.append(container);
+
+            this._inject();
+            window.setInterval(() => {
+                this._inject();
+            }, 250);
+        }
+
+        set reason(reason) {
+            this._message.textContent = reason;
+        }
+
+        _inject() {
+            if (!this._overlay.isConnected) {
+                // prepend it
+                document.body?.prepend(this._overlay);
+            }
+        }
+
+    }
+
+    class Client {
+        constructor(url) {
+            this.url = url;
+            this.poll_interval = 5000;
+            this._overlay = null;
+        }
+
+        start() {
+            const ws = new WebSocket(this.url);
+            ws.onmessage = (ev) => {
+                const msg = JSON.parse(ev.data);
+                switch (msg.type) {
+                    case "reload":
+                        this.reload();
+                        break;
+                    case "buildFailure":
+                        this.buildFailure(msg.data)
+                        break;
+                }
+            };
+            ws.onclose = this.onclose;
+        }
+
+        onclose() {
+            window.setTimeout(
+                () => {
+                    // when we successfully reconnect, we'll force a
+                    // reload (since we presumably lost connection to
+                    // trunk due to it being killed, so it will have
+                    // rebuilt on restart)
+                    const ws = new WebSocket(this.url);
+                    ws.onopen = () => window.location.reload();
+                    ws.onclose = this.onclose;
+                },
+                this.poll_interval);
+        }
+
+        reload() {
+            window.location.reload();
+        }
+
+        buildFailure({reason}) {
+            // also log the console
+            console.error("Build failed:", reason);
+
+            console.debug("Overlay", this._overlay);
+
+            if (!this._overlay) {
+                this._overlay = new Overlay();
+            }
+            this._overlay.reason = reason;
+        }
+    }
+
+    new Client(url).start();
+
+})()
+</script></body></html>

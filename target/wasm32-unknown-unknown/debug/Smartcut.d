@@ -1,0 +1,1 @@
+C:\WorkingFolder\Software\ Development\Smartcut\ Project\Smartcut\target\wasm32-unknown-unknown\debug\Smartcut.wasm: C:\WorkingFolder\Software\ Development\Smartcut\ Project\Smartcut\src\lib.rs C:\WorkingFolder\Software\ Development\Smartcut\ Project\Smartcut\src\structs_enums.rs

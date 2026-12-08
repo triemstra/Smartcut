@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Smartcut</title>
+  <base data-trunk-public-url />
+  <link data-trunk rel="rust" href="Cargo.toml" data-bin="app" data-type="main" data-keep-debug="true" />
+  <link data-trunk rel="copy-file" href="worker_bootstrap.js" />
+  <link data-trunk rel="rust" href="Cargo.toml" data-bin="worker" data-type="worker" data-cargo-features="worker" />
+
+  <style>
+    /* 1. Force the page to take full viewport height and prevent outer scrolling */
+    html, body {
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    /* 2. Set the main wrapper as a vertical flex container filling the screen */
+    .app-container {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 12px;
+        box-sizing: border-box;
+        gap: 12px;
+    }
+
+    /* 3. Responsive canvas that preserves 3:2 framing without clipping the log pane or color bar */
+    #myCanvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        max-height: 45vh;
+        min-height: 120px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        border: 2px solid #2563eb;
+        border-radius: 6px;
+        background-color: #ffffff;
+    }
+
+    /* 4. The log container automatically expands to fill all remaining vertical space */
+    .log-container {
+        flex: 1;
+        min-height: 60px;
+        overflow-y: auto;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 12px;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        font-family: monospace;
+        font-size: 13px;
+        color: #333;
+    }
+
+    /* 5. Bottom color bar layout */
+    .color-bar {
+        display: flex;
+        gap: 12px 16px;
+        align-items: center;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+
+    .swatch-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .swatch-circle {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background-color: var(--palette-color);
+        border: 2px solid white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <div class="container">
+        <input type="file" id="csvFileInput" accept=".csv" />
+    </div>
+
+    <canvas id="myCanvas" width="300" height="200"></canvas>
+
+    <div id="wasm-log-buffer" class="log-container"></div>
+
+    <div class="color-bar">
+        <div class="swatch-item">
+            <div id="palette-color-1" class="swatch-circle" style="--palette-color: #ff0000;"></div>
+            <span>1</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-2" class="swatch-circle" style="--palette-color: #00aa00;"></div>
+            <span>2</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-3" class="swatch-circle" style="--palette-color: #3b82f6;"></div>
+            <span>3</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-4" class="swatch-circle" style="--palette-color: #00ff00;"></div>
+            <span>4</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-5" class="swatch-circle" style="--palette-color: #f59e0b;"></div>
+            <span>5</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-6" class="swatch-circle" style="--palette-color: #ffff00;"></div>
+            <span>6</span>
+        </div>
+        <div class="swatch-item">
+            <div id="palette-color-7" class="swatch-circle" style="--palette-color: #ffc0cb;"></div>
+            <span>7</span>
+        </div>
+     <div class="swatch-item">
+         <div id="palette-color-8" class="swatch-circle" style="--palette-color: #ec4899;"></div>
+         <span>8</span>
+     </div>
+     <div class="swatch-item">
+         <div id="palette-color-9" class="swatch-circle" style="--palette-color: #00ffff;"></div>
+         <span>9</span>
+     </div>
+     <div class="swatch-item">
+         <div id="palette-color-10" class="swatch-circle" style="--palette-color: #ba55d3;"></div>
+         <span>10</span>
+     </div>
+ </div>
