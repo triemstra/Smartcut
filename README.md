@@ -4,9 +4,9 @@
 
 <img width="1386" height="335" alt="Smartcut" src="https://github.com/user-attachments/assets/9210b127-b9f5-49d2-9b9a-1c5fe5f9bb37" />
 
-Implements ** Orchestrator** pattern
+Implements **Orchestrator** pattern
 
-Visual Studio Code usage: trunk-ng 
+Visual Studio Code usage: trunk-ng serve
 
 ## Key Features
 
