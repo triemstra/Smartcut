@@ -2,6 +2,12 @@
 
 **Smartcut** is a browser-based 2D sheet-nesting tool built with Rust and WebAssembly. Provide a CSV containing stock dimensions and rectangular parts, and Smartcut validates the input, searches for an optimal layout on the stock sheet, and renders the result directly in the browser.
 
+<img width="1386" height="335" alt="Smartcut" src="https://github.com/user-attachments/assets/9210b127-b9f5-49d2-9b9a-1c5fe5f9bb37" />
+
+Implements ** Orchestrator** pattern
+
+Visual Studio Code usage: trunk-ng 
+
 ## Key Features
 
 * **Automated 2D Nesting:** Fits rectangular parts onto a stock sheet with support for part rotation.
